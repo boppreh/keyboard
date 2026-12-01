@@ -320,6 +320,18 @@ class TestKeyboard(unittest.TestCase):
     def test_on_release(self):
         keyboard.on_release(lambda e: self.assertEqual(e.name, 'a') and self.assertEqual(e.event_type, KEY_UP))
         self.do(d_a+u_a)
+    def test_on_press_and_on_release(self):
+        events = []
+        keyboard.on_press(lambda e: events.append(('press', e.name, e.event_type)))
+        keyboard.on_release(lambda e: events.append(('release', e.name, e.event_type)))
+        self.do(d_a+u_a)
+        self.assertEqual(events, [('press', 'a', KEY_DOWN), ('release', 'a', KEY_UP)])
+    def test_on_release_and_on_press(self):
+        events = []
+        keyboard.on_release(lambda e: events.append(('release', e.name, e.event_type)))
+        keyboard.on_press(lambda e: events.append(('press', e.name, e.event_type)))
+        self.do(d_a+u_a)
+        self.assertEqual(events, [('press', 'a', KEY_DOWN), ('release', 'a', KEY_UP)])
 
     def test_hook_key_invalid(self):
         with self.assertRaises(ValueError):

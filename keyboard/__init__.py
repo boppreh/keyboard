@@ -585,17 +585,22 @@ def hook(callback, suppress=False, on_remove=lambda: None):
     _hooks[callback] = _hooks[remove_] = remove_
     return remove_
 
+def _hook_event_type(event_type, callback, suppress):
+    if suppress:
+        return hook(lambda e: e.event_type != event_type or callback(e), suppress=True)
+    return hook(lambda e: e.event_type == event_type and callback(e), suppress=False)
+
 def on_press(callback, suppress=False):
     """
     Invokes `callback` for every KEY_DOWN event. For details see `hook`.
     """
-    return hook(lambda e: e.event_type == KEY_UP or callback(e), suppress=suppress)
+    return _hook_event_type(KEY_DOWN, callback, suppress)
 
 def on_release(callback, suppress=False):
     """
     Invokes `callback` for every KEY_UP event. For details see `hook`.
     """
-    return hook(lambda e: e.event_type == KEY_DOWN or callback(e), suppress=suppress)
+    return _hook_event_type(KEY_UP, callback, suppress)
 
 def hook_key(key, callback, suppress=False):
     """
