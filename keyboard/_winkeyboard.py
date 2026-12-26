@@ -555,7 +555,12 @@ def prepare_intercept(callback):
 
     # Register to remove the hook when the interpreter exits. Unfortunately a
     # try/finally block doesn't seem to work here.
-    atexit.register(UnhookWindowsHookEx, keyboard_callback)
+    # Keep the ctypes callback alive until the hook has been removed.
+    def remove_keyboard_hook(hook, keep_alive):
+        UnhookWindowsHookEx(hook)
+
+    if keyboard_hook:
+        atexit.register(remove_keyboard_hook, keyboard_hook, keyboard_callback)
 
 def listen(callback):
     prepare_intercept(callback)
