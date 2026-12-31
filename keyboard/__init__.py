@@ -1091,7 +1091,7 @@ def get_typed_strings(events, allow_backspace=True):
     process keyboard state such as keyboard layout, and this information is not
     available for our hooks.
 
-        get_type_strings(record()) #-> ['This is what', 'I recorded', '']
+        list(get_typed_strings(record())) #-> ['This is what', 'I recorded', '']
     """
     backspace_name = 'delete' if _platform.system() == 'Darwin' else 'backspace'
 
